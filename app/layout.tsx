@@ -6,11 +6,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "Yuva Organic Moisturizer", template: "%s · Yuva" },
-  description: "A thoughtful everyday moisturizer inspired by Sikkim. Three sizes, free India-wide shipping and cash on delivery.",
-  metadataBase: new URL("https://yuva-skincare.workers.dev"),
+  description: "Mountain-born moisture for every day. One considered moisturizer in three sizes, rooted in Sikkim.",
+  metadataBase: new URL("https://yuva-skincare.dharmesh-manglani-iitr.workers.dev"),
   openGraph: {
     title: "Yuva Organic Moisturizer",
-    description: "Conscious skincare, born in Sikkim.",
+    description: "Mountain-born moisture for every day.",
     images: ["/images/yuva-collection.jpg"],
   },
 };
