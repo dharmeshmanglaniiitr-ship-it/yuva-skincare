@@ -1,40 +1,84 @@
 # Yuva Skincare
 
-Yuva Skincare is a mobile-friendly storefront prototype for a premium organic moisturizer brand inspired by Sikkim, India.
+Yuva is a full-stack, mobile-first D2C storefront for one moisturizer in three sizes. It supports guest shopping, persistent cart, cash-on-delivery checkout, private order tracking, inventory-safe order creation, and a protected seller dashboard.
 
-The experience is designed around one moisturizer offered in three sizes:
+Live store: [yuva-skincare.dharmesh-manglani-iitr.workers.dev](https://yuva-skincare.dharmesh-manglani-iitr.workers.dev)
+
+## Catalogue
 
 - 250 ml — ₹500
 - 500 ml — ₹900
 - 750 ml — ₹1,200
+- Free shipping across India
+- Five-unit maximum per SKU
+- Cash on delivery for the MVP
 
-## Product context
+Prices are stored as integer paise and recalculated by the server. Initial inventory is 100 units per SKU.
 
-The website introduces Yuva's nature-led brand story and gives customers a short path from product discovery to a cash-on-delivery order. It is intended as the design and interaction foundation for a future full-stack D2C skincare store.
+## What is included
 
-## Current experience
+- Responsive Sikkim-inspired landing page with SKU-specific photography
+- Persistent cart with server-enforced quantity and pricing rules
+- Two-step guest checkout with Indian phone, email, address, and PIN validation
+- Idempotent COD order creation and atomic inventory deduction
+- Order confirmation and private tracking by order number plus email or phone
+- Masked customer details in the tracking response
+- Password-protected seller dashboard for orders, status transitions, and inventory
+- Append-only order history and inventory ledger
+- Shipping, returns, privacy, and terms pages
+- CSP, security headers, bounded JSON, same-origin protection, throttling, and sanitized logs
+- Unit, browser, mobile, accessibility, API-security, and performance checks
 
-- Responsive landing page
-- SKU-specific product photography
-- Product and ingredient storytelling
-- Testimonials and FAQs
-- Cart with a five-unit limit per SKU
-- Guest address form
-- Cash-on-delivery checkout
-- Order confirmation
-- Prototype order tracking
-- Free India-wide shipping messaging
+## Architecture
 
-## Current status
+- **Frontend and API:** Next.js 16, React 19, and TypeScript
+- **Hosting:** Cloudflare Workers through OpenNext
+- **Database:** Supabase PostgreSQL
+- **Authorization:** locked tables with RLS plus narrow security-definer RPCs protected by a Cloudflare-only secret
+- **Payments:** COD only; no online gateway is enabled
 
-This repository contains a frontend prototype. Cart, checkout, confirmation, and tracking interactions run in the browser; no production database, live payment gateway, courier integration, customer authentication, or seller dashboard is connected yet.
+See [Yuva system design](docs/yuva-system-design.md), [phased implementation plan](docs/yuva-implementation-plan.md), [test plan](docs/test-plan.md), and [release results](docs/yuva-release-results.md).
 
-Product claims, ingredients, testimonials, policies, inventory, and fulfilment data remain provisional and must be verified before a commercial launch.
+## Local setup
 
-## Preview locally
+```bash
+npm ci
+cp .env.example .env.local
+npm run dev
+```
 
-Open `index.html` in a browser. No installation or build step is required.
+Required server configuration:
 
-## Planned production architecture
+- `SUPABASE_URL`
+- `SUPABASE_PUBLISHABLE_KEY`
+- `YUVA_API_SECRET`
+- `YUVA_TEST_ADMIN_PASSWORD` for the seller E2E flow only
 
-The approved direction is Next.js with TypeScript, Cloudflare Workers for hosting, and Supabase/PostgreSQL for products, inventory, orders, and status history. The initial public payment method will be cash on delivery.
+Never commit `.env.local`, Cloudflare secrets, or seller credentials.
+
+## Verification
+
+```bash
+npm run typecheck
+npm run lint
+npm run test
+npm run test:e2e
+npm run build
+PLAYWRIGHT_BASE_URL=https://your-release.example npm run test:perf
+```
+
+The July 18, 2026 release passed 37 unit/domain tests and 42 production browser/accessibility tests across Chromium, Firefox, and mobile WebKit. `npm audit --omit=dev` reported zero vulnerabilities.
+
+## Deployment
+
+Apply the reviewed SQL migrations in `supabase/migrations`, configure the three server bindings as Cloudflare secrets, then run:
+
+```bash
+npm run deploy
+```
+
+The seller password is not stored in source. On the original development Mac it is saved in Keychain under `Yuva Seller Dashboard`.
+
+## Commercial-content gate
+
+The application deliberately does not publish certification, clinical, dermatologist, vegan, cruelty-free, ingredient, or customer-review claims without evidence. Before fulfilling commercial orders, provide and review the legal business identity/address, support and grievance contacts, final policy terms, manufacturer-approved INCI list, packaging declarations, and evidence for every product claim.
