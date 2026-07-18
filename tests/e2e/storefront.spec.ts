@@ -2,20 +2,36 @@ import { expect, test } from "@playwright/test";
 
 test("CAT-003 CAT-004 landing page and SKU catalogue", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Care that feels close to nature." })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "One moisturizer. Three sizes." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Mountain-born moisture for every day." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your ritual, your size." })).toBeVisible();
   await expect(page.getByRole("button", { name: "Add to Cart" })).toHaveCount(3);
   await expect(page.getByAltText("Yuva moisturizer 250 ml bottle")).toBeVisible();
   await expect(page.getByAltText("Yuva moisturizer 500 ml bottle")).toBeVisible();
   await expect(page.getByAltText("Yuva moisturizer 750 ml bottle")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Born among the mountains." })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Reviews should be real." })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Good to know." })).toBeVisible();
+  await expect(page.getByAltText("Misty forested Himalayan mountains in Sikkim at sunrise")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "A quieter way to care." })).toBeVisible();
+  await expect(page.getByText("The first chapter of Yuva should be written by the people who use it.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Considered answers." })).toBeVisible();
+  await expect(page.getByText("₹200/100 ml")).toBeVisible();
+  await expect(page.getByText("₹160/100 ml")).toBeVisible();
+});
+
+test("UX-001 add-to-cart gives immediate quantity and confirmation feedback", async ({ page }) => {
+  await page.goto("/");
+  const card = page.getByTestId("product-250");
+  await card.getByRole("button", { name: "Add to Cart" }).click();
+  await expect(card.getByText("In your cart")).toBeVisible();
+  await expect(card.getByLabel("1 in cart")).toBeVisible();
+  await expect(card.getByRole("button", { name: "Increase 250 ml quantity" })).toBeVisible();
+  await expect(page.getByTestId("cart-toast")).toContainText("250 ml moisturizer");
+  await expect(page.getByRole("link", { name: "Cart with 1 items", exact: true })).toBeVisible();
 });
 
 test("CAT-008 CAT-009 navigation and policy routes", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Track order" }).first().click();
+  const trackLink = page.getByRole("link", { name: "Track order" });
+  if (!(await trackLink.isVisible())) await page.getByRole("button", { name: "Menu" }).click();
+  await trackLink.click();
   await expect(page).toHaveURL(/\/track$/);
   await page.getByRole("link", { name: "Shipping" }).click();
   await expect(page.getByRole("heading", { name: "Shipping policy" })).toBeVisible();
@@ -40,7 +56,7 @@ test("CART-001 CART-003 CART-007 CART-008 CART-011 CART-012 CART-014 CART-016", 
 
 test("CART-002 CART-010 mixed basket totals", async ({ page }) => {
   await page.goto("/");
-  for (const button of await page.getByRole("button", { name: "Add to Cart" }).all()) await button.click();
+  for (const size of [250, 500, 750]) await page.getByTestId(`product-${size}`).getByRole("button", { name: "Add to Cart" }).click();
   await page.getByRole("link", { name: /Cart/ }).click();
   await expect(page.getByText("₹2,600").last()).toBeVisible();
 });
@@ -78,7 +94,7 @@ test("CHK-001 CHK-011 CHK-012 CHK-016 ORD-001 ORD-015 TRK-001 TRK-006 ADM-004 AD
   await page.getByLabel("State or union territory").fill("Sikkim");
   await page.getByLabel("PIN code").fill("737101");
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("Cash on delivery").first()).toBeVisible();
+  await expect(page.locator(".notice").getByText("Cash on delivery", { exact: true })).toBeVisible();
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Place COD order" }).click();
   await expect(page.getByText("Order confirmed")).toBeVisible();

@@ -3,19 +3,29 @@ import Link from "next/link";
 export function Footer() {
   return (
     <footer className="site-footer">
-      <div>
-        <div className="logo">YUVA</div>
-        <p>Conscious skincare, born in Sikkim.</p>
-        <a href="mailto:dharmesh.manglani.iitr@gmail.com">dharmesh.manglani.iitr@gmail.com</a>
+      <div className="footer-brand">
+        <div className="logo"><span>YUVA</span><small>SIKKIM</small></div>
+        <p>Quiet, considered skincare.<br />Rooted in the Eastern Himalayas.</p>
       </div>
-      <div className="footer-links">
+      <div className="footer-column">
+        <strong>Explore</strong>
+        <Link href="/#shop">The collection</Link>
+        <Link href="/#story">Our Sikkim story</Link>
+        <Link href="/track">Track an order</Link>
+      </div>
+      <div className="footer-column">
+        <strong>Care</strong>
         <Link href="/policies/shipping">Shipping</Link>
         <Link href="/policies/returns">Returns</Link>
         <Link href="/policies/privacy">Privacy</Link>
         <Link href="/policies/terms">Terms</Link>
-        <Link href="/seller">Seller</Link>
       </div>
-      <p className="fine-print">© {new Date().getFullYear()} Yuva Skincare. India.</p>
+      <div className="footer-column">
+        <strong>Contact</strong>
+        <a href="mailto:dharmesh.manglani.iitr@gmail.com">Email Yuva</a>
+        <Link href="/seller">Seller access</Link>
+      </div>
+      <div className="fine-print"><span>© {new Date().getFullYear()} Yuva Skincare, India.</span><span>Prices include GST.</span></div>
     </footer>
   );
 }
